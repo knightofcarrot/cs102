@@ -1,3 +1,16 @@
+from string import ascii_lowercase, ascii_uppercase
+
+
+def _shift_letter(letter: str, shift: int) -> str:
+    if letter in ascii_uppercase:
+        start = ord("A")
+    elif letter in ascii_lowercase:
+        start = ord("a")
+    else:
+        return letter
+    return chr(start + (ord(letter) - start + shift) % 26)
+
+
 def encrypt_caesar(plaintext: str, shift: int = 3) -> str:
     """
     Encrypts plaintext using a Caesar cipher.
@@ -10,8 +23,7 @@ def encrypt_caesar(plaintext: str, shift: int = 3) -> str:
     >>> encrypt_caesar("")
     ''
     """
-    ciphertext = ""
-    # PUT YOUR CODE HERE
+    ciphertext = "".join(_shift_letter(letter, shift) for letter in plaintext)
     return ciphertext
 
 
@@ -27,6 +39,5 @@ def decrypt_caesar(ciphertext: str, shift: int = 3) -> str:
     >>> decrypt_caesar("")
     ''
     """
-    plaintext = ""
-    # PUT YOUR CODE HERE
+    plaintext = encrypt_caesar(ciphertext, -shift)
     return plaintext
