@@ -1,8 +1,9 @@
 import unittest
-from src.lab1 import calculator 
+
+from src.lab1 import calculator
+
 
 class CalculatorTestCase(unittest.TestCase):
-
     def test_add(self):
         self.assertEqual(calculator.add(2, 3), 5)
         self.assertEqual(calculator.add(-5, 5), 0)
@@ -20,5 +21,6 @@ class CalculatorTestCase(unittest.TestCase):
         self.assertEqual(calculator.divide(5, 2), 2.5)
         self.assertEqual(calculator.divide(5, 0), "Ошибка, деление на 0")
 
-if __name__ == '__main__':
+
+if __name__ == "__main__":
     unittest.main()
