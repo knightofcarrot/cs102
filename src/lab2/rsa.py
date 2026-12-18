@@ -1,5 +1,6 @@
 import random
 import typing as tp
+from math import isqrt
 
 
 def is_prime(n: int) -> bool:
@@ -12,8 +13,9 @@ def is_prime(n: int) -> bool:
     >>> is_prime(8)
     False
     """
-    # PUT YOUR CODE HERE
-    pass
+    if n < 2:
+        return False
+    return all(n % divisor != 0 for divisor in range(2, isqrt(n) + 1))
 
 
 def gcd(a: int, b: int) -> int:
@@ -24,8 +26,10 @@ def gcd(a: int, b: int) -> int:
     >>> gcd(3, 7)
     1
     """
-    # PUT YOUR CODE HERE
-    pass
+    a, b = abs(a), abs(b)
+    while b:
+        a, b = b, a % b
+    return a
 
 
 def multiplicative_inverse(e: int, phi: int) -> int:
@@ -35,8 +39,18 @@ def multiplicative_inverse(e: int, phi: int) -> int:
     >>> multiplicative_inverse(7, 40)
     23
     """
-    # PUT YOUR CODE HERE
-    pass
+    if phi <= 1:
+        raise ValueError("The modulus must be greater than one.")
+
+    remainder, next_remainder = phi, e % phi
+    coefficient, next_coefficient = 0, 1
+    while next_remainder:
+        quotient, rest = divmod(remainder, next_remainder)
+        remainder, next_remainder = next_remainder, rest
+        coefficient, next_coefficient = next_coefficient, coefficient - quotient * next_coefficient
+    if remainder != 1:
+        raise ValueError("The modular inverse does not exist.")
+    return coefficient % phi
 
 
 def generate_keypair(p: int, q: int) -> tp.Tuple[tp.Tuple[int, int], tp.Tuple[int, int]]:
@@ -45,19 +59,17 @@ def generate_keypair(p: int, q: int) -> tp.Tuple[tp.Tuple[int, int], tp.Tuple[in
     elif p == q:
         raise ValueError("p and q cannot be equal")
 
-    # n = pq
-    # PUT YOUR CODE HERE
+    n = p * q
 
-    # phi = (p-1)(q-1)
-    # PUT YOUR CODE HERE
+    phi = (p - 1) * (q - 1)
 
     # Choose an integer e such that e and phi(n) are coprime
-    e = random.randrange(1, phi)
+    e = 1 if phi == 2 else random.randrange(2, phi)
 
     # Use Euclid's Algorithm to verify that e and phi(n) are coprime
     g = gcd(e, phi)
-    while g != 1:
-        e = random.randrange(1, phi)
+    while phi > 2 and (g != 1 or not is_prime(e)):
+        e = random.randrange(2, phi)
         g = gcd(e, phi)
 
     # Use Extended Euclid's Algorithm to generate the private key
@@ -82,7 +94,7 @@ def decrypt(pk: tp.Tuple[int, int], ciphertext: tp.List[int]) -> str:
     # Unpack the key into its components
     key, n = pk
     # Generate the plaintext based on the ciphertext and key using a^b mod m
-    plain = [chr((char ** key) % n) for char in ciphertext]
+    plain = [chr((char**key) % n) for char in ciphertext]
     # Return the array of bytes as a string
     return "".join(plain)
 
